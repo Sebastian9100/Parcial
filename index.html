@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanzas App</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="toast-container"></div>
+    <div id="loading" class="hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Auth View -->
+    <div id="auth-view" class="view">
+        <div class="auth-card">
+            <h1>Finanzas</h1>
+            <div class="tabs">
+                <button class="tab active" onclick="switchAuthTab('login')">Iniciar Sesión</button>
+                <button class="tab" onclick="switchAuthTab('register')">Registrarse</button>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                <div class="input-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="login-pass" required>
+                </div>
+                <button type="submit" class="btn w-100">Entrar</button>
+            </form>
+
+            <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
+                <div class="input-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="reg-name" required>
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" required>
+                </div>
+                <div class="input-group">
+                    <label>Contraseña (Mín. 6)</label>
+                    <input type="password" id="reg-pass" required minlength="6">
+                </div>
+                <button type="submit" class="btn w-100">Crear Cuenta</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App View -->
+    <div id="app-view" class="view hidden">
+        <aside class="sidebar">
+            <div class="brand">
+                <h2>Finanzas</h2>
+                <p id="workspace-name">Workspace</p>
+            </div>
+            <nav>
+                <a href="#" class="nav-item active" onclick="navigate('dashboard')">Dashboard</a>
+                <a href="#" class="nav-item" onclick="navigate('transactions')">Movimientos</a>
+                <a href="#" class="nav-item" onclick="navigate('categories')">Categorías</a>
+                <a href="#" class="nav-item" onclick="navigate('beneficiaries')">Beneficiarios</a>
+                <a href="#" class="nav-item" onclick="navigate('accounts')">Cuentas</a>
+            </nav>
+            <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+        </aside>
+
+        <main class="content">
+            <!-- Dashboard -->
+            <section id="view-dashboard" class="section-view">
+                <div class="header">
+                    <h2>Resumen Mensual</h2>
+                    <div class="filters">
+                        <select id="dash-month" onchange="loadDashboard()"></select>
+                        <select id="dash-year" onchange="loadDashboard()"></select>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Ingresos</h3>
+                        <p id="dash-in" class="text-success">$0.00</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Gastos</h3>
+                        <p id="dash-out" class="text-danger">$0.00</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Balance</h3>
+                        <p id="dash-balance">$0.00</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chart"></canvas>
+                </div>
+            </section>
+
+            <!-- Transactions -->
+            <section id="view-transactions" class="section-view hidden">
+                <h2>Registrar Movimiento</h2>
+                <div class="card">
+                    <form id="tx-form" onsubmit="handleTransaction(event)">
+                        <div class="grid-2">
+                            <div class="input-group">
+                                <label>Tipo</label>
+                                <select id="tx-tipo" required onchange="filterCategories()">
+                                    <option value="">Seleccione...</option>
+                                    <option value="INGRESO">Ingreso</option>
+                                    <option value="GASTO">Gasto</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Cuenta / Fuente</label>
+                                <select id="tx-cuenta" required><option value="">Cargando...</option></select>
+                            </div>
+                            <div class="input-group">
+                                <label>Categoría</label>
+                                <select id="tx-categoria" required><option value="">Cargando...</option></select>
+                            </div>
+                            <div class="input-group">
+                                <label>Beneficiario (Opcional)</label>
+                                <select id="tx-beneficiario"><option value="">Ninguno</option></select>
+                            </div>
+                            <div class="input-group">
+                                <label>Fecha</label>
+                                <input type="date" id="tx-fecha" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Monto</label>
+                                <input type="number" step="0.01" id="tx-monto" required>
+                            </div>
+                        </div>
+                        <div class="input-group mt-1">
+                            <label>Descripción</label>
+                            <input type="text" id="tx-desc">
+                        </div>
+                        <button type="submit" class="btn mt-1">Guardar Movimiento</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Categories -->
+            <section id="view-categories" class="section-view hidden">
+                <h2>Categorías</h2>
+                <div class="card mb-2">
+                    <form onsubmit="handleCategory(event)" class="grid-3">
+                        <div class="input-group"><input type="text" id="cat-name" placeholder="Nombre de Categoría" required></div>
+                        <div class="input-group">
+                            <select id="cat-tipo" required>
+                                <option value="INGRESO">Ingreso</option>
+                                <option value="GASTO">Gasto</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn" style="margin-bottom:1rem;">Añadir</button>
+                    </form>
+                </div>
+                <table class="table">
+                    <thead><tr><th>Nombre</th><th>Tipo</th><th>Estado</th></tr></thead>
+                    <tbody id="cat-list"></tbody>
+                </table>
+            </section>
+
+            <!-- Beneficiaries -->
+            <section id="view-beneficiaries" class="section-view hidden">
+                <h2>Beneficiarios</h2>
+                <div class="card mb-2">
+                    <form onsubmit="handleBeneficiary(event)" class="flex-row">
+                        <input type="text" id="ben-name" placeholder="Nombre del Beneficiario" required class="flex-1">
+                        <button type="submit" class="btn">Añadir</button>
+                    </form>
+                </div>
+                <table class="table">
+                    <thead><tr><th>Nombre</th><th>Estado</th></tr></thead>
+                    <tbody id="ben-list"></tbody>
+                </table>
+            </section>
+
+            <!-- Accounts -->
+            <section id="view-accounts" class="section-view hidden">
+                <h2>Cuentas</h2>
+                <div class="card mb-2">
+                    <form onsubmit="handleAccount(event)" class="grid-3">
+                        <div class="input-group"><input type="text" id="acc-name" placeholder="Nombre de la Cuenta" required></div>
+                        <div class="input-group">
+                            <select id="acc-tipo" required>
+                                <option value="EFECTIVO">Efectivo</option>
+                                <option value="CORRIENTE">Cuenta Corriente</option>
+                                <option value="AHORROS">Cuenta de Ahorros</option>
+                                <option value="BILLETERA">Billetera Virtual</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn" style="margin-bottom:1rem;">Añadir</button>
+                    </form>
+                </div>
+                <table class="table">
+                    <thead><tr><th>Nombre</th><th>Tipo</th><th>Moneda</th></tr></thead>
+                    <tbody id="acc-list"></tbody>
+                </table>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

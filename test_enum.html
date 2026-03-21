@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <div id="log">Testing Enums...</div>
+    <script>
+        const API_URL = 'https://finanzas-api.ubunifusoft.digital/api';
+        const logEl = document.getElementById('log');
+        function log(msg) { logEl.innerHTML += '<br>' + msg; }
+        
+        async function run() {
+            try {
+                // Register
+                const randomEmail = 'enum_' + Date.now() + '@test.com';
+                const regRes = await fetch(API_URL + '/auth/registro', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre: 'Test', email: randomEmail, password: 'password123'})
+                });
+                const token = (await regRes.json()).data?.token;
+                const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+
+                const txPayload = {
+                    workspaceId: 1,
+                    tipo: 'INVALID_TIPO_ENUM',
+                    categoriaId: 1,
+                    fecha: '2026-03-20',
+                    monto: 100,
+                    descripcion: 'Test',
+                    cuentaId: 1,
+                    medioPago: 'INVALID_MEDIO_PAGO_ENUM'
+                };
+
+                const res = await fetch(API_URL + '/transactions', {
+                    method: 'POST', headers, body: JSON.stringify(txPayload)
+                });
+                
+                const data = await res.json();
+                log('Response: ' + JSON.stringify(data));
+                log('DONE ENUMS');
+            } catch (e) {
+                log('ERROR: ' + e);
+            }
+        }
+        run();
+    </script>
+</body>
+</html>

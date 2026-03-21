@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <div id="log">Testing...</div>
+    <script>
+        const logEl = document.getElementById('log');
+        function log(msg) { logEl.innerHTML += '<br>' + msg; }
+        
+        async function run() {
+            try {
+                // Try fetching the API Docs directly from the server
+                const urls = [
+                    'https://finanzas-api.ubunifusoft.digital/v3/api-docs',
+                    'https://finanzas-api.ubunifusoft.digital/api/v3/api-docs',
+                    'https://finanzas-api.ubunifusoft.digital/openapi.json',
+                    'https://finanzas-api.ubunifusoft.digital/api-docs'
+                ];
+                
+                let swaggerJson = null;
+                for (const url of urls) {
+                    try {
+                        const res = await fetch(url);
+                        if (res.ok) {
+                            swaggerJson = await res.json();
+                            break;
+                        }
+                    } catch (e) {}
+                }
+                
+                if (swaggerJson) {
+                    // Extract all paths grouped by method
+                    const endpoints = [];
+                    for (const path in swaggerJson.paths) {
+                        for (const method in swaggerJson.paths[path]) {
+                            endpoints.push(`${method.toUpperCase()} ${path}`);
+                        }
+                    }
+                    log('ENDPOINTS FOUND:');
+                    log(endpoints.join(' | '));
+                    
+                    // Look for anything related to cuentas transactions
+                    const accTrans = endpoints.filter(e => e.includes('cuenta') && (e.includes('trans') || e.includes('mov')));
+                    log('ACCOUNT TX ENDPOINTS: ' + accTrans.join(' | '));
+                    
+                } else {
+                    log('Could not find swagger json');
+                }
+                log('DONE SWAGGER');
+            } catch (e) {
+                log('ERROR: ' + e);
+            }
+        }
+        run();
+    </script>
+</body>
+</html>
